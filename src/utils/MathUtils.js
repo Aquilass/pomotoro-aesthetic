@@ -30,11 +30,11 @@ export class MathUtils {
         // 進度：剩餘時間 / 總時間
         const progress = currentTime / totalTime;
         // 將時間轉換為角度 (0-60分鐘 -> 0-2π弧度)
-        const totalAngle = (totalTime / 3600) * Math.PI * 2;
+        const maxAngle = Math.PI * 2;
+        const timePosition = (totalTime / 3600) * maxAngle;
+        // 使用舊代碼的正確公式
         // 從12點位置開始，順時針方向
-        // 當進度=1時（滿時間），指針指向設定的時間位置
-        // 當進度=0時（時間到），指針指向12點位置
-        const angle = (Math.PI / 2) - (totalAngle * (1 - progress));
+        const angle = Math.PI / 2 - timePosition * progress;
         return angle;
     }
 

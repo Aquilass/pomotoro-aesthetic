@@ -33,8 +33,8 @@ export const RADIUS = {
     TICKS: 1.1,
     NUMBERS: 0.95,
     RING: {
-        INNER: 0.8,
-        OUTER: 1,
+        INNER: 0.975,  // TICKS - WIDTH/2 = 1.1 - 0.125 = 0.975
+        OUTER: 1.225,  // TICKS + WIDTH/2 = 1.1 + 0.125 = 1.225
         WIDTH: 0.25
     },
     BACKGROUND_RING: {
@@ -71,10 +71,10 @@ export const Z_INDEX = {
     BACKGROUND_RING: 1.253,
     GREY_FACE: 1.254,
     PROGRESS_SEGMENTS: 1.255,
-    HAND_GROUP: 1.256,
-    CLICKABLE_RING: 1.257,
-    TICKS: 1.258,
-    NUMBERS: 1.270,
+    TICKS: 1.256,           // 刻度移到前面
+    NUMBERS: 1.257,         // 數字移到前面
+    HAND_GROUP: 1.258,
+    CLICKABLE_RING: 1.259,  // 可點擊環移到最上層
     BUTTONS: {
         GREEN: 1.3,
         ORANGE: 1.35,

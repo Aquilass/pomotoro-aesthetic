@@ -126,12 +126,13 @@ export class HandAndKnob {
     updateHandFromDuration(duration) {
         if (!this.handGroup) return;
 
-        // 計算指針應該指向的位置
-        // duration秒 -> 對應的角度位置
-        const totalAngle = (duration / 3600) * Math.PI * 2; // 總角度
-        const angle = (Math.PI / 2) - totalAngle; // 從12點開始順時針
+        // 計算指針應該指向的位置（使用舊代碼的正確公式）
+        // 與 initializeProgress 中的邏輯一致
+        const maxAngle = Math.PI * 2;
+        const timePosition = (duration / 3600) * maxAngle;
+        const initialAngle = Math.PI / 2 - timePosition; // 使用舊代碼的公式
         
-        this.handGroup.rotation.z = angle;
+        this.handGroup.rotation.z = initialAngle;
     }
 
     /**

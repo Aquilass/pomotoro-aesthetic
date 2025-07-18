@@ -188,14 +188,17 @@ export class InteractionSystem {
         if (timerBody) {
             const localPoint = timerBody.worldToLocal(point.clone());
             const angle = Math.atan2(localPoint.y, localPoint.x);
-            // 轉換為從12點開始的順時針角度
-            let clockwiseAngle = (Math.PI / 2) - angle;
-            if (clockwiseAngle < 0) clockwiseAngle += Math.PI * 2;
+            // 轉換為從12點開始的順時針角度（使用舊代碼的正確公式）
+            let normalizedAngle = (-angle + Math.PI / 2) % (Math.PI * 2);
+            if (normalizedAngle < 0) normalizedAngle += Math.PI * 2;
             
-            // 將角度轉換為分鐘數
-            const minutes = Math.round((clockwiseAngle / (Math.PI * 2)) * 60);
-            const finalMinutes = minutes === 0 ? 60 : minutes;
-            const duration = finalMinutes * 60;
+            // 角度吸附到30秒間隔（舊代碼的關鍵特性）
+            const snapAngle = Math.round(normalizedAngle / (Math.PI / 60)) * (Math.PI / 60);
+            
+            // 計算時間（每個刻度代蠆30秒）
+            const totalSeconds = Math.floor((snapAngle / (Math.PI * 2)) * 3600);
+            const snappedSeconds = Math.round(totalSeconds / 30) * 30;
+            const duration = Math.min(snappedSeconds, 3600);
             
             // 更新計時器
             stateManager.update({
@@ -233,14 +236,17 @@ export class InteractionSystem {
         
         // 計算角度
         const angle = Math.atan2(localPoint.y, localPoint.x);
-        // 轉換為從12點開始的順時針角度
-        let clockwiseAngle = (Math.PI / 2) - angle;
-        if (clockwiseAngle < 0) clockwiseAngle += Math.PI * 2;
+        // 轉換為從12點開始的順時針角度（使用舊代碼的正確公式）
+        let normalizedAngle = (-angle + Math.PI / 2) % (Math.PI * 2);
+        if (normalizedAngle < 0) normalizedAngle += Math.PI * 2;
         
-        // 將角度轉換為分鐘數
-        const minutes = Math.round((clockwiseAngle / (Math.PI * 2)) * 60);
-        const finalMinutes = minutes === 0 ? 60 : minutes;
-        const duration = finalMinutes * 60;
+        // 角度吸附到30秒間隔（舊代碼的關鍵特性）
+        const snapAngle = Math.round(normalizedAngle / (Math.PI / 60)) * (Math.PI / 60);
+        
+        // 計算時間（每個刻度代蠆30秒）
+        const totalSeconds = Math.floor((snapAngle / (Math.PI * 2)) * 3600);
+        const snappedSeconds = Math.round(totalSeconds / 30) * 30;
+        const duration = Math.min(snappedSeconds, 3600);
         
         // 更新狀態
         stateManager.update({
@@ -386,14 +392,17 @@ export class InteractionSystem {
             if (distance >= 0.8 && distance <= 1.3) {
                 // 計算點擊的角度
                 const angle = Math.atan2(localPoint.y, localPoint.x);
-                // 轉換為從12點開始的順時針角度
-                let clockwiseAngle = (Math.PI / 2) - angle;
-                if (clockwiseAngle < 0) clockwiseAngle += Math.PI * 2;
+                // 轉換為從12點開始的順時針角度（使用舊代碼的正確公式）
+                let normalizedAngle = (-angle + Math.PI / 2) % (Math.PI * 2);
+                if (normalizedAngle < 0) normalizedAngle += Math.PI * 2;
                 
-                // 將角度轉換為分鐘數 (0-2π對應0-60分鐘)
-                const minutes = Math.round((clockwiseAngle / (Math.PI * 2)) * 60);
-                const finalMinutes = minutes === 0 ? 60 : minutes; // 0分鐘改為60分鐘
-                const duration = finalMinutes * 60;
+                // 角度吸附到30秒間隔（舊代碼的關鍵特性）
+                const snapAngle = Math.round(normalizedAngle / (Math.PI / 60)) * (Math.PI / 60);
+                
+                // 計算時間（每個刻度代蠆30秒）
+                const totalSeconds = Math.floor((snapAngle / (Math.PI * 2)) * 3600);
+                const snappedSeconds = Math.round(totalSeconds / 30) * 30;
+                const duration = Math.min(snappedSeconds, 3600);
                 
                 if (duration > 0 && duration <= 3600) {
                     // 停止警報聲和閃爍
@@ -409,7 +418,7 @@ export class InteractionSystem {
                     
                     eventManager.emit(EVENTS.TIMER_RESET, { duration });
                     
-                    console.log(`點擊刻度設置時間: ${finalMinutes}分鐘 (角度: ${(clockwiseAngle * 180 / Math.PI).toFixed(1)}°)`);
+                    console.log(`點擊刻度設置時間: ${Math.floor(duration/60)}分鐘 (角度: ${(snapAngle * 180 / Math.PI).toFixed(1)}°)`);
                 }
             }
         }
