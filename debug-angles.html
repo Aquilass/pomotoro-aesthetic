@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>角度計算測試</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f0f0f0;
+        }
+        .test-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .test-result {
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+        }
+        .success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .error { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        .info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+        .circle-demo {
+            width: 300px;
+            height: 300px;
+            border: 2px solid #333;
+            border-radius: 50%;
+            position: relative;
+            margin: 20px auto;
+            background: #fff;
+        }
+        .marker {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: red;
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .number {
+            position: absolute;
+            font-weight: bold;
+            transform: translate(-50%, -50%);
+        }
+        .pointer {
+            position: absolute;
+            width: 2px;
+            height: 100px;
+            background: blue;
+            top: 50%;
+            left: 50%;
+            transform-origin: bottom center;
+            transform: translate(-50%, -100%);
+        }
+    </style>
+</head>
+<body>
+    <h1>3D番茄鐘 - 角度計算測試</h1>
+    
+    <div class="test-container">
+        <h2>角度計算測試</h2>
+        <div id="angleTests"></div>
+    </div>
+    
+    <div class="test-container">
+        <h2>視覺化測試</h2>
+        <div>
+            <label>測試分鐘數: </label>
+            <input type="number" id="testMinutes" min="1" max="60" value="30">
+            <button onclick="testAngle()">測試</button>
+        </div>
+        <div class="circle-demo" id="circleDemo">
+            <div class="pointer" id="pointer"></div>
+        </div>
+        <div id="visualResult"></div>
+    </div>
+
+    <script>
+        // 複製關鍵的角度計算函數
+        function calculateTimeAngle(currentTime, totalTime) {
+            const progress = currentTime / totalTime;
+            const totalAngle = (totalTime / 3600) * Math.PI * 2;
+            const angle = (Math.PI / 2) - (totalAngle * (1 - progress));
+            return angle;
+        }
+
+        function updateHandFromDuration(duration) {
+            const totalAngle = (duration / 3600) * Math.PI * 2;
+            const angle = (Math.PI / 2) - totalAngle;
+            return angle;
+        }
+
+        function clickToTime(localX, localY) {
+            const angle = Math.atan2(localY, localX);
+            let clockwiseAngle = (Math.PI / 2) - angle;
+            if (clockwiseAngle < 0) clockwiseAngle += Math.PI * 2;
+            
+            const minutes = Math.round((clockwiseAngle / (Math.PI * 2)) * 60);
+            const finalMinutes = minutes === 0 ? 60 : minutes;
+            return finalMinutes;
+        }
+
+        function radToDeg(rad) {
+            return rad * 180 / Math.PI;
+        }
+
+        function degToRad(deg) {
+            return deg * Math.PI / 180;
+        }
+
+        // 測試主要時間點
+        function runAngleTests() {
+            const testCases = [
+                { minutes: 5, expectedAngle: 30 },   // 5分鐘 = 30度
+                { minutes: 10, expectedAngle: 60 },  // 10分鐘 = 60度
+                { minutes: 15, expectedAngle: 90 },  // 15分鐘 = 90度
+                { minutes: 20, expectedAngle: 120 }, // 20分鐘 = 120度
+                { minutes: 25, expectedAngle: 150 }, // 25分鐘 = 150度
+                { minutes: 30, expectedAngle: 180 }, // 30分鐘 = 180度
+                { minutes: 45, expectedAngle: 270 }, // 45分鐘 = 270度
+                { minutes: 60, expectedAngle: 360 }  // 60分鐘 = 360度
+            ];
+
+            const results = document.getElementById('angleTests');
+            results.innerHTML = '';
+
+            testCases.forEach(testCase => {
+                const duration = testCase.minutes * 60;
+                const calculatedAngle = updateHandFromDuration(duration);
+                const calculatedDegrees = radToDeg(calculatedAngle);
+                
+                // 正規化角度到0-360度
+                let normalizedDegrees = calculatedDegrees;
+                while (normalizedDegrees < 0) normalizedDegrees += 360;
+                while (normalizedDegrees >= 360) normalizedDegrees -= 360;
+                
+                const isCorrect = Math.abs(normalizedDegrees - testCase.expectedAngle) < 1;
+                
+                const div = document.createElement('div');
+                div.className = `test-result ${isCorrect ? 'success' : 'error'}`;
+                div.innerHTML = `
+                    ${testCase.minutes}分鐘: 
+                    期望 ${testCase.expectedAngle}°, 
+                    計算 ${normalizedDegrees.toFixed(1)}°, 
+                    原始 ${calculatedDegrees.toFixed(1)}°
+                    ${isCorrect ? '✓' : '✗'}
+                `;
+                results.appendChild(div);
+            });
+        }
+
+        // 視覺化測試
+        function testAngle() {
+            const minutes = parseInt(document.getElementById('testMinutes').value);
+            const duration = minutes * 60;
+            
+            // 計算指針角度
+            const angle = updateHandFromDuration(duration);
+            const degrees = radToDeg(angle);
+            
+            // 更新指針位置
+            const pointer = document.getElementById('pointer');
+            pointer.style.transform = `translate(-50%, -100%) rotate(${degrees}deg)`;
+            
+            // 顯示結果
+            const result = document.getElementById('visualResult');
+            result.innerHTML = `
+                <div class="test-result info">
+                    輸入: ${minutes}分鐘<br>
+                    計算角度: ${degrees.toFixed(1)}°<br>
+                    預期位置: ${minutes}分鐘刻度
+                </div>
+            `;
+        }
+
+        // 初始化
+        runAngleTests();
+        
+        // 添加圓形上的數字標記
+        function initCircleDemo() {
+            const circle = document.getElementById('circleDemo');
+            const radius = 120;
+            
+            for (let i = 0; i <= 60; i += 5) {
+                const angle = (i / 60) * Math.PI * 2 - Math.PI / 2; // 從12點開始
+                const x = 150 + radius * Math.cos(angle);
+                const y = 150 + radius * Math.sin(angle);
+                
+                const number = document.createElement('div');
+                number.className = 'number';
+                number.textContent = i === 0 ? '60' : i;
+                number.style.left = x + 'px';
+                number.style.top = y + 'px';
+                circle.appendChild(number);
+            }
+        }
+        
+        initCircleDemo();
+        testAngle();
+    </script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Pomodoro Timer - Test</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #FFF4D9;
+            font-family: Arial, sans-serif;
+        }
+        canvas {
+            display: block;
+        }
+        .debug-info {
+            position: fixed;
+            top: 10px;
+            right: 10px;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            z-index: 2000;
+        }
+        .controls {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            background: rgba(255,255,255,0.9);
+            padding: 15px;
+            border-radius: 10px;
+            z-index: 2000;
+        }
+        .controls button {
+            margin: 5px;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        .controls button:hover {
+            opacity: 0.8;
+        }
+        .start-btn { background: #4CAF50; color: white; }
+        .pause-btn { background: #FF9800; color: white; }
+        .reset-btn { background: #F44336; color: white; }
+        .theme-btn { background: #2196F3; color: white; }
+    </style>
+</head>
+<body>
+    <div class="debug-info">
+        <div>狀態: <span id="status">初始化中...</span></div>
+        <div>時間: <span id="time">--:--</span></div>
+        <div>FPS: <span id="fps">--</span></div>
+    </div>
+    
+    <div class="controls">
+        <button class="start-btn" onclick="startTimer()">開始</button>
+        <button class="pause-btn" onclick="pauseTimer()">暫停</button>
+        <button class="reset-btn" onclick="resetTimer()">重置</button>
+        <button class="theme-btn" onclick="changeTheme()">切換主題</button>
+        <br>
+        <input type="range" id="timeSlider" min="1" max="60" value="25" onchange="setTime(this.value)">
+        <span id="timeValue">25分鐘</span>
+    </div>
+
+    <script type="module">
+        import { pomodoroApp, eventManager, stateManager } from './src/main.js';
+        
+        // 全域變數
+        window.pomodoroApp = pomodoroApp;
+        window.eventManager = eventManager;
+        window.stateManager = stateManager;
+        
+        // 狀態追蹤
+        let currentTheme = 'GREEN';
+        const themes = ['GREEN', 'BLUE', 'DARK'];
+        
+        // 控制函數
+        window.startTimer = function() {
+            eventManager.emit('timer:start');
+            document.getElementById('status').textContent = '執行中';
+        };
+        
+        window.pauseTimer = function() {
+            eventManager.emit('timer:pause');
+            document.getElementById('status').textContent = '暫停';
+        };
+        
+        window.resetTimer = function() {
+            eventManager.emit('timer:reset');
+            document.getElementById('status').textContent = '已重置';
+        };
+        
+        window.changeTheme = function() {
+            const currentIndex = themes.indexOf(currentTheme);
+            const nextIndex = (currentIndex + 1) % themes.length;
+            currentTheme = themes[nextIndex];
+            eventManager.emit('theme:change', { theme: currentTheme });
+        };
+        
+        window.setTime = function(minutes) {
+            const seconds = minutes * 60;
+            stateManager.set('timer.duration', seconds);
+            stateManager.set('timer.currentTime', seconds);
+            document.getElementById('timeValue').textContent = minutes + '分鐘';
+        };
+        
+        // 監聽事件
+        eventManager.on('timer:tick', (data) => {
+            const minutes = Math.floor(data.currentTime / 60);
+            const seconds = Math.floor(data.currentTime % 60);
+            document.getElementById('time').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        });
+        
+        eventManager.on('timer:complete', () => {
+            document.getElementById('status').textContent = '時間到！';
+        });
+        
+        eventManager.on('scene:render', (data) => {
+            document.getElementById('fps').textContent = data.fps || '--';
+        });
+        
+        eventManager.on('system:ready', (data) => {
+            if (data.manager === 'app') {
+                document.getElementById('status').textContent = '就緒';
+                console.log('✅ 應用程式已就緒');
+            }
+        });
+        
+        eventManager.on('system:error', (data) => {
+            console.error('系統錯誤:', data);
+            document.getElementById('status').textContent = '錯誤: ' + data.error;
+        });
+        
+        // 初始化
+        document.getElementById('status').textContent = '載入中...';
+        
+        // 等待應用程式初始化
+        setTimeout(() => {
+            if (pomodoroApp.isInitialized) {
+                console.log('✅ 測試頁面已載入');
+            } else {
+                console.log('⚠️ 應用程式尚未初始化完成');
+            }
+        }, 1000);
+    </script>
+</body>
+</html>

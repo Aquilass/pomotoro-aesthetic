@@ -116,7 +116,7 @@ class PomodoroTimer {
         // 顏色
         this.COLORS = {
             BACKGROUND: 0xffc33e,    // 背景色
-            BOX: 0xdbcdc7,          // 盒子顏色
+            BOX: 0xdbcdc7,          // 盒子顏��
             FACE: 0xeeecef,         // 表盤顏色
             PROGRESS: this.COLOR_CONFIG.TIMER_GREEN.HEX,  // 使用配置的顏色
             HAND: 0x202020,         // 指針顏色
@@ -250,8 +250,20 @@ class PomodoroTimer {
         // 儲存當前的警報音效點
         this.currentAlarmNodes = [];
 
+        // 修改音效設置，分開控制滴答聲和提醒音效
+        this.SOUND_SETTINGS = {
+            tickSound: {
+                enabled: false,  // 滴答聲預設關閉
+                muted: true
+            },
+            alarmSound: {
+                enabled: true,   // 提醒音效預設開啟
+                muted: true     // 預設靜音
+            }
+        };
+
         // 添加靜音狀態
-        this.isMuted = true;
+        // this.isMuted = true;  // 刪除這行
 
         // 添加通知樣式
         const style = document.createElement('style');
@@ -382,7 +394,7 @@ class PomodoroTimer {
                     </div>
                     <div style="background: rgba(255,255,255,0.8); padding: 10px; border-radius: 5px;">
                         <button id="muteButton" style="padding: 5px 10px;">
-                            <span id="muteIcon">🔊</span> 聲音
+                            <span id="muteIcon">🔇</span> 聲音
                         </button>
                     </div>
                 </div>
@@ -392,7 +404,7 @@ class PomodoroTimer {
             `
         };
 
-        // 在 constructor 中添加顏色��題配置
+        // 在 constructor 中添加顏色題配置
         this.COLOR_THEMES = {
             GREEN: {
                 TIMER: {
@@ -474,7 +486,7 @@ class PomodoroTimer {
     }
 
     createTimer() {
-        // 創建圓角矩形形狀，尺寸稍大以容納斜角
+        // 創建圓角矩形狀，尺寸稍大以容納斜角
         const shape = this.createRoundedRectShape(
             this.SIZE.BOX.WIDTH - 0.1,  // 減小一點以補償斜角
             this.SIZE.BOX.HEIGHT - 0.1,
@@ -996,8 +1008,21 @@ class PomodoroTimer {
         const muteButton = container.querySelector('#muteButton');
         const muteIcon = container.querySelector('#muteIcon');
         muteButton.addEventListener('click', () => {
-            this.isMuted = !this.isMuted;
-            muteIcon.textContent = this.isMuted ? '🔇' : '🔊';
+            this.SOUND_SETTINGS.alarmSound.muted = !this.SOUND_SETTINGS.alarmSound.muted;
+            muteIcon.textContent = this.SOUND_SETTINGS.alarmSound.muted ? '🔇' : '🔊';
+            
+            // 同步更新後方按鈕的顏色
+            const colors = this.SOUND_SETTINGS.alarmSound.muted ? 
+                this.COLORS.BUTTONS.BACK.BASE.MUTED : 
+                this.COLORS.BUTTONS.BACK.BASE.UNMUTED;
+            const emissive = this.SOUND_SETTINGS.alarmSound.muted ? 
+                this.COLORS.BUTTONS.BACK.EMISSIVE.MUTED : 
+                this.COLORS.BUTTONS.BACK.EMISSIVE.UNMUTED;
+            
+            if (this.buttons.back) {
+                this.buttons.back.material.color.setHex(colors);
+                this.buttons.back.material.emissive.setHex(emissive);
+            }
         });
 
         // 添加相機位置控制
@@ -1324,60 +1349,28 @@ class PomodoroTimer {
                 break;
                 
             case 'back':
-                // 切換靜音狀態
-                this.isMuted = !this.isMuted;
+                // 切換提醒音效的狀態
+                this.SOUND_SETTINGS.alarmSound.muted = !this.SOUND_SETTINGS.alarmSound.muted;
                 
-                // 更新按鈕顏色
-                const colors = this.isMuted ? 
+                // 更新按鈕顏色和圖示
+                const colors = this.SOUND_SETTINGS.alarmSound.muted ? 
                     this.COLORS.BUTTONS.BACK.BASE.MUTED : 
                     this.COLORS.BUTTONS.BACK.BASE.UNMUTED;
-                const emissive = this.isMuted ? 
+                const emissive = this.SOUND_SETTINGS.alarmSound.muted ? 
                     this.COLORS.BUTTONS.BACK.EMISSIVE.MUTED : 
                     this.COLORS.BUTTONS.BACK.EMISSIVE.UNMUTED;
                 
                 this.buttons.back.material.color.setHex(colors);
                 this.buttons.back.material.emissive.setHex(emissive);
                 
-                // 按鈕點擊效果
-                this.buttons.back.material.emissiveIntensity = 0.5;
-                setTimeout(() => {
-                    this.buttons.back.material.emissiveIntensity = 0;
-                }, 100);
-                
-                // 更新界面上的靜音按鈕
+                // 更新界面上的靜音圖示
                 const muteIcon = document.querySelector('#muteIcon');
                 if (muteIcon) {
-                    muteIcon.textContent = this.isMuted ? '🔇' : '🔊';
+                    muteIcon.textContent = this.SOUND_SETTINGS.alarmSound.muted ? '🔇' : '🔊';
                 }
 
                 // 顯示通知
-                const notification = document.createElement('div');
-                notification.className = 'mute-notification';
-                if (this.isMuted) {
-                    notification.innerHTML = `
-                        已靜音
-                        <span class="en">Sound Muted</span>
-                    `;
-                } else {
-                    notification.innerHTML = `
-                        解除靜音
-                        <span class="en">Sound Unmuted</span>
-                    `;
-                }
-                document.body.appendChild(notification);
-
-                // 顯示通知
-                setTimeout(() => {
-                    notification.classList.add('show');
-                }, 10);
-
-                // 3秒後移除通知
-                setTimeout(() => {
-                    notification.classList.remove('show');
-                    setTimeout(() => {
-                        notification.remove();
-                    }, 300);
-                }, 3000);
+                this.showMuteNotification(this.SOUND_SETTINGS.alarmSound.muted);
                 break;
         }
     }
@@ -1434,10 +1427,10 @@ class PomodoroTimer {
 
     // 生成滴答聲
     playTickSound() {
-        if (this.isMuted) return;
+        // 檢查滴答聲是否啟用且未靜音
+        if (!this.SOUND_SETTINGS.tickSound.enabled || this.SOUND_SETTINGS.tickSound.muted) return;
         
         const now = Date.now();
-        // 確保每秒只播放一次，使用精確的時間控制
         if (now >= this.TICK_CONTROL.nextTickTime) {
             const oscillator = this.audioContext.createOscillator();
             const gainNode = this.audioContext.createGain();
@@ -1472,7 +1465,9 @@ class PomodoroTimer {
 
     // 生成警報聲
     playAlarmSound() {
-        if (this.isMuted) return;
+        // 檢查提醒音效是否啟用且未靜音
+        if (!this.SOUND_SETTINGS.alarmSound.enabled || this.SOUND_SETTINGS.alarmSound.muted) return;
+        
         let startTime = this.audioContext.currentTime;
         const endTime = startTime + 30; // 30秒後結束
         
@@ -1644,6 +1639,35 @@ class PomodoroTimer {
     onTouchEnd(event) {
         event.preventDefault();
         this.onMouseUp();
+    }
+
+    // 添加顯示通知的方法
+    showMuteNotification(isMuted) {
+        const notification = document.createElement('div');
+        notification.className = 'mute-notification';
+        if (isMuted) {
+            notification.innerHTML = `
+                已靜音提醒音效
+                <span class="en">Alarm Sound Muted</span>
+            `;
+        } else {
+            notification.innerHTML = `
+                開啟提醒音效
+                <span class="en">Alarm Sound Unmuted</span>
+            `;
+        }
+        document.body.appendChild(notification);
+
+        setTimeout(() => {
+            notification.classList.add('show');
+        }, 10);
+
+        setTimeout(() => {
+            notification.classList.remove('show');
+            setTimeout(() => {
+                notification.remove();
+            }, 300);
+        }, 3000);
     }
 }
 
