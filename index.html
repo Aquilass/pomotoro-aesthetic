@@ -16,6 +16,59 @@
     </style>
 </head>
 <body>
+    <div class="settings-panel" style="display: none; position: fixed; top: 20px; left: 20px; z-index: 100; max-width: 90vw; background: rgba(255,255,255,0.8); padding: 10px; border-radius: 5px;">
+        <h3 style="margin: 0 0 10px 0;">主題設定</h3>
+        <select id="themeSelect" style="width: 100%; padding: 5px;">
+            <option value="GREEN">綠色主題</option>
+            <option value="BLUE">藍色主題</option>
+            <option value="DARK">深色主題</option>
+        </select>
+        <div style="margin-top: 10px;">
+            <label>預設設定時間: </label>
+            <input type="number" id="defaultTime" min="1" max="60" value="25" style="width: 60px;"> 分鐘
+            <button id="setTime">設定</button>
+        </div>
+         <div style="margin-top: 10px;">
+            <span id="timeDisplay" style="font-size: 24px;">25:00</span>
+        </div>
+        <div style="margin-top: 10px;">
+            <label>時間倍數: </label>
+            <input type="range" id="timeScale" min="1" max="100" value="1" style="width: 100px;">
+            <span id="timeScaleValue">1x</span>
+        </div>
+        <div style="margin-top: 10px;">
+            <button id="muteButton" style="padding: 5px 10px;">
+                <span id="muteIcon">🔇</span> 聲音
+            </button>
+        </div>
+        <div style="margin-top: 10px; border-top: 1px solid #ccc; padding-top: 10px;">
+             <h3 style="margin: 0 0 10px 0;">相機設定</h3>
+            <div>
+                <label>X 位置: </label>
+                <input type="range" id="cameraX" min="-5" max="5" step="0.1" value="0.75" style="width: 150px;">
+                <span id="cameraXValue">0.75</span>
+            </div>
+            <div>
+                <label>Y 位置: </label>
+                <input type="range" id="cameraY" min="0" max="5" step="0.1" value="2.9" style="width: 150px;">
+                <span id="cameraYValue">2.9</span>
+            </div>
+            <div>
+                <label>Z 位置: </label>
+                <input type="range" id="cameraZ" min="0" max="5" step="0.1" value="2" style="width: 150px;">
+                <span id="cameraZValue">2</span>
+            </div>
+            <button id="resetCamera" style="margin-top: 10px;">重置相機設定</button>
+        </div>
+        <div style="margin-top: 10px; border-top: 1px solid #ccc; padding-top: 10px;">
+            <label>自訂文字: </label>
+            <input type="text" id="customText" placeholder="輸入文字" value="Oscar Dev" style="width: 120px; margin-right: 10px;">
+            <button id="setCustomText">設定</button>
+        </div>
+    </div>
+    <button id="settingsToggle" style="position: fixed; top: 20px; right: 20px; z-index: 101; padding: 10px; background: rgba(255,255,255,0.8); border-radius: 5px; cursor: pointer;">
+        ⚙️ 設定
+    </button>
     <script type="module" src="./main.js"></script>
 </body>
 </html> 
