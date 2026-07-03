@@ -1,21 +1,76 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>3D Pomodoro Timer</title>
-    <style>
-        body {
-            margin: 0;
-            overflow: hidden;
-            background: #FFF4D9;
-        }
-        canvas {
-            display: block;
-        }
-    </style>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-    <script type="module" src="./main.js"></script>
+    <div class="settings-panel">
+        <div class="panel-section">
+            <h3>主題設定</h3>
+            <select id="themeSelect">
+                <option value="GREEN">綠色主題</option>
+                <option value="BLUE">藍色主題</option>
+                <option value="DARK">深色主題</option>
+            </select>
+        </div>
+        <div class="panel-section">
+            <h3>相機設定</h3>
+            <div class="control-row">
+                <label>X 位置: </label>
+                <input type="range" id="cameraX" min="-5" max="5" step="0.1" value="0.75">
+                <span id="cameraXValue">0.75</span>
+            </div>
+            <div class="control-row">
+                <label>Y 位置: </label>
+                <input type="range" id="cameraY" min="0" max="5" step="0.1" value="2.9">
+                <span id="cameraYValue">2.9</span>
+            </div>
+            <div class="control-row">
+                <label>Z 位置: </label>
+                <input type="range" id="cameraZ" min="0" max="5" step="0.1" value="2">
+                <span id="cameraZValue">2</span>
+            </div>
+            <div class="control-row">
+                <label>後傾角度: </label>
+                <input type="range" id="cameraRotX" min="-1.5708" max="0" step="0.01" value="-0.2856">
+                <span id="cameraRotXValue">-16.4°</span>
+            </div>
+            <div class="control-row">
+                <label>右轉角度: </label>
+                <input type="range" id="cameraRotY" min="-1.5708" max="1.5708" step="0.01" value="-0.0087">
+                <span id="cameraRotYValue">-0.5°</span>
+            </div>
+            <button id="resetCamera">重置相機設定</button>
+        </div>
+        <div class="panel-section">
+            <label>自訂文字: </label>
+            <input type="text" id="customText" placeholder="輸入文字" value="Oscar Dev">
+            <button id="setCustomText">設定</button>
+        </div>
+        <div class="panel-section">
+            <label>預設設定時間: </label>
+            <input type="number" id="defaultTime" min="1" max="60" value="25"> 分鐘
+            <button id="setTime">設定</button>
+        </div>
+        <div class="panel-section">
+            <span id="timeDisplay">25:00</span>
+        </div>
+        <div class="panel-section">
+            <label>時間倍數: </label>
+            <input type="range" id="timeScale" min="1" max="100" value="1">
+            <span id="timeScaleValue">1x</span>
+        </div>
+        <div class="panel-section">
+            <button id="muteButton">
+                <span id="muteIcon">🔇</span> 聲音
+            </button>
+        </div>
+    </div>
+    <button id="settingsToggle">⚙️ 設定</button>
+    <script type="module" src="./src/main.js"></script>
 </body>
-</html> 
+</html>

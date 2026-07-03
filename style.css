@@ -1,0 +1,104 @@
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #FFF4D9;
+}
+
+canvas {
+    display: block;
+}
+
+.settings-panel {
+    display: none;
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    z-index: 100;
+    max-width: 90vw;
+    max-height: 90vh;
+    overflow-y: auto;
+}
+
+.settings-panel .panel-section {
+    background: rgba(255, 255, 255, 0.8);
+    padding: 10px;
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+
+.settings-panel h3 {
+    margin: 0 0 10px 0;
+}
+
+.settings-panel .control-row {
+    margin-bottom: 5px;
+}
+
+.settings-panel select {
+    width: 100%;
+    padding: 5px;
+}
+
+.settings-panel input[type="range"] {
+    width: 150px;
+    vertical-align: middle;
+}
+
+.settings-panel #timeScale {
+    width: 100px;
+}
+
+.settings-panel #defaultTime {
+    width: 60px;
+}
+
+.settings-panel #customText {
+    width: 120px;
+    margin-right: 10px;
+}
+
+.settings-panel #timeDisplay {
+    font-size: 24px;
+}
+
+.settings-panel #muteButton {
+    padding: 5px 10px;
+}
+
+#settingsToggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 101;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.8);
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.mute-notification {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    z-index: 1000;
+    opacity: 0;
+    transition: opacity 0.3s ease-in-out;
+    text-align: center;
+}
+
+.mute-notification .en {
+    font-size: 0.8em;
+    opacity: 0.8;
+    display: block;
+    margin-top: 4px;
+}
+
+.mute-notification.show {
+    opacity: 1;
+}
